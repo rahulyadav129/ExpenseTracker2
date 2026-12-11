@@ -1,0 +1,91 @@
+using System.Net;
+using System.Net.Http.Json;
+using ExpenseTracker.Api.Models;
+
+namespace ExpenseTracker.Tests;
+
+public class ExpenseEndpointTests : IClassFixture<ApiFactory>
+{
+    private readonly HttpClient _client;
+
+    public ExpenseEndpointTests(ApiFactory factory) => _client = factory.CreateClient();
+
+    private static ExpenseRequest ValidRequest(decimal amount = 12.50m, int categoryId = 1) =>
+        new(amount, new DateOnly(2026, 12, 1), "Lunch", categoryId);
+
+    [Fact]
+    public async Task Create_WithValidRequest_ReturnsCreatedWithCategoryName()
+    {
+        var response = await _client.PostAsJsonAsync("/api/expenses", ValidRequest());
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<ExpenseResponse>();
+        Assert.NotNull(body);
+        Assert.Equal("Food", body.CategoryName);
+        Assert.Equal(12.50m, body.Amount);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    public async Task Create_WithNonPositiveAmount_ReturnsBadRequest(decimal amount)
+    {
+        var response = await _client.PostAsJsonAsync("/api/expenses", ValidRequest(amount));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Create_WithUnknownCategory_ReturnsBadRequest()
+    {
+        var response = await _client.PostAsJsonAsync("/api/expenses", ValidRequest(categoryId: 999));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetById_WhenMissing_ReturnsNotFound()
+    {
+        var response = await _client.GetAsync("/api/expenses/424242");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Update_ChangesAmount()
+    {
+        var created = await (await _client.PostAsJsonAsync("/api/expenses", ValidRequest()))
+            .Content.ReadFromJsonAsync<ExpenseResponse>();
+
+        var response = await _client.PutAsJsonAsync($"/api/expenses/{created!.Id}", ValidRequest(99m));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var updated = await response.Content.ReadFromJsonAsync<ExpenseResponse>();
+        Assert.Equal(99m, updated!.Amount);
+    }
+
+    [Fact]
+    public async Task Delete_RemovesExpense()
+    {
+        var created = await (await _client.PostAsJsonAsync("/api/expenses", ValidRequest()))
+            .Content.ReadFromJsonAsync<ExpenseResponse>();
+
+        var delete = await _client.DeleteAsync($"/api/expenses/{created!.Id}");
+        var get = await _client.GetAsync($"/api/expenses/{created.Id}");
+
+        Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, get.StatusCode);
+    }
+
+    [Fact]
+    public async Task List_FiltersByCategory()
+    {
+        await _client.PostAsJsonAsync("/api/expenses", ValidRequest(categoryId: 2));
+
+        var list = await _client.GetFromJsonAsync<List<ExpenseResponse>>("/api/expenses?categoryId=2");
+
+        Assert.NotNull(list);
+        Assert.NotEmpty(list);
+        Assert.All(list, e => Assert.Equal(2, e.CategoryId));
+    }
+}

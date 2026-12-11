@@ -1,0 +1,4 @@
+header { display: flex; align-items: center; gap: 2rem; padding: 1rem 2rem; border-bottom: 1px solid #ddd; }
+nav { display: flex; gap: 1rem; }
+nav a.active { font-weight: bold; }
+main { padding: 1rem 2rem; }

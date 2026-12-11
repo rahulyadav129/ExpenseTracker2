@@ -1,0 +1,15 @@
+bin/
+obj/
+*.db
+*.db-shm
+*.db-wal
+TestResults/
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+
+node_modules/
+dist/
+.angular/

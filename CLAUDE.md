@@ -1,0 +1,30 @@
+# Expense Tracker: team standards
+
+.NET 10 minimal API (`src/ExpenseTracker.Api`, EF Core + SQLite) with an Angular 21 frontend (`web/`). Tests: xUnit in `tests/`, Vitest in `web/`.
+
+## Commands
+- Backend: `dotnet build`, `dotnet test`, `dotnet run --project src/ExpenseTracker.Api`
+- Frontend (from `web/`): `npm start`, `npx ng build`, `npx ng test --watch=false`
+
+## .NET standards
+- Money is `decimal`, never `double`/`float`.
+- Endpoints live in `Endpoints/*Endpoints.cs` as extension methods; `Program.cs` only wires them up.
+- Request/response types are DTO records in `Models/Dtos.cs`. Never return EF entities from an endpoint.
+- Every endpoint that touches the DB takes a `CancellationToken` and uses async EF methods.
+- Read-only queries use `AsNoTracking()`.
+- Validate input and return `Results.ValidationProblem` (400); duplicate or in-use resources return 409; missing return 404.
+- No secrets or connection strings in code; use configuration.
+- Every new endpoint needs integration tests in `tests/` for the happy path and the main failure paths. Tests use `ApiFactory` (in-memory SQLite), never the real DB file.
+
+## Angular standards
+- Standalone components, `inject()` for DI, signals for component state.
+- Use the built-in control flow (`@if`, `@for` with `track`), not `*ngIf`/`*ngFor`.
+- Reactive forms with validators that mirror the API rules.
+- All HTTP calls go through `core/api.service.ts`; components never call `HttpClient` directly.
+- Handle the error path of every subscription and show a user-visible message.
+- No `any`; shared types live in `core/models.ts`.
+
+## Pull requests
+- One Jira ticket per PR; branch name `feature/<JIRA-KEY>-short-description`; PR title starts with the key.
+- A PR must describe what changed, how it was tested, risks and rollback.
+- Run the `pr-readiness-review` skill before requesting human review.
