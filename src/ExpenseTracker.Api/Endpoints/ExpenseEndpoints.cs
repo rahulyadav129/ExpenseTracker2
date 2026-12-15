@@ -14,7 +14,15 @@ public static class ExpenseEndpoints
             int? categoryId, DateOnly? from, DateOnly? to,
             AppDbContext db, CancellationToken ct) =>
         {
-            var query = db.Expenses.AsQueryable();
+            if (from is not null && to is not null && from > to)
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["from"] = ["'from' must not be later than 'to'."],
+                });
+            }
+
+            var query = db.Expenses.AsNoTracking().AsQueryable();
 
             if (categoryId is not null)
             {

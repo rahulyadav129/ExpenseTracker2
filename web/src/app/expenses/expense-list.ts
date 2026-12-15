@@ -1,5 +1,4 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../core/api.service';
@@ -14,7 +13,6 @@ import { Category, Expense } from '../core/models';
 export class ExpenseList {
   private readonly api = inject(ApiService);
   private readonly fb = inject(FormBuilder);
-  private readonly http = inject(HttpClient);
 
   protected readonly expenses = signal<Expense[]>([]);
   protected readonly categories = signal<Category[]>([]);
@@ -76,11 +74,11 @@ export class ExpenseList {
 
   private load(): void {
     this.error.set(null);
-    const params = new URLSearchParams();
-    if (this.from()) params.set('from', this.from());
-    if (this.to()) params.set('to', this.to());
-    const query = params.toString() ? `?${params}` : '';
-    this.http.get<Expense[]>(`http://localhost:60252/api/expenses${query}`).subscribe({
+    if (this.from() && this.to() && this.from() > this.to()) {
+      this.error.set('"From" must not be later than "To".');
+      return;
+    }
+    this.api.getExpenses(undefined, this.from(), this.to()).subscribe({
       next: (e) => this.expenses.set(e),
       error: () => this.error.set('Could not load expenses. Is the API running?'),
     });

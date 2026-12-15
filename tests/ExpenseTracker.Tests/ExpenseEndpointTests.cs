@@ -100,17 +100,45 @@ public class ExpenseEndpointTests : IClassFixture<ApiFactory>
         Assert.NotNull(list);
         Assert.NotEmpty(list);
         Assert.All(list, e => Assert.True(e.Date >= new DateOnly(2025, 3, 1)));
+        Assert.DoesNotContain(list, e => e.Note == "old");
     }
 
     [Fact]
     public async Task List_FiltersByToDate()
     {
         await _client.PostAsJsonAsync("/api/expenses", new ExpenseRequest(1m, new DateOnly(2024, 1, 10), "old", 1));
+        await _client.PostAsJsonAsync("/api/expenses", new ExpenseRequest(1m, new DateOnly(2025, 6, 1), "after-to", 1));
 
         var list = await _client.GetFromJsonAsync<List<ExpenseResponse>>("/api/expenses?to=2024-12-31");
 
         Assert.NotNull(list);
         Assert.NotEmpty(list);
         Assert.All(list, e => Assert.True(e.Date <= new DateOnly(2024, 12, 31)));
+        Assert.DoesNotContain(list, e => e.Note == "after-to");
+    }
+
+    [Fact]
+    public async Task List_FiltersByFromAndTo_IsInclusive()
+    {
+        foreach (var day in new[] { 9, 10, 20, 21 })
+        {
+            await _client.PostAsJsonAsync("/api/expenses",
+                new ExpenseRequest(1m, new DateOnly(2023, 6, day), $"range-{day}", 1));
+        }
+
+        var list = await _client.GetFromJsonAsync<List<ExpenseResponse>>("/api/expenses?from=2023-06-10&to=2023-06-20");
+
+        Assert.NotNull(list);
+        Assert.Equal(["range-10", "range-20"], list.Select(e => e.Note).Order().ToArray());
+    }
+
+    [Fact]
+    public async Task List_FromLaterThanTo_ReturnsValidationProblem()
+    {
+        var response = await _client.GetAsync("/api/expenses?from=2025-03-01&to=2025-01-01");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("from", body);
     }
 }
