@@ -88,4 +88,29 @@ public class ExpenseEndpointTests : IClassFixture<ApiFactory>
         Assert.NotEmpty(list);
         Assert.All(list, e => Assert.Equal(2, e.CategoryId));
     }
+
+    [Fact]
+    public async Task List_FiltersByFromDate()
+    {
+        await _client.PostAsJsonAsync("/api/expenses", new ExpenseRequest(1m, new DateOnly(2025, 1, 10), "old", 1));
+        await _client.PostAsJsonAsync("/api/expenses", new ExpenseRequest(2m, new DateOnly(2025, 3, 10), "new", 1));
+
+        var list = await _client.GetFromJsonAsync<List<ExpenseResponse>>("/api/expenses?from=2025-03-01");
+
+        Assert.NotNull(list);
+        Assert.NotEmpty(list);
+        Assert.All(list, e => Assert.True(e.Date >= new DateOnly(2025, 3, 1)));
+    }
+
+    [Fact]
+    public async Task List_FiltersByToDate()
+    {
+        await _client.PostAsJsonAsync("/api/expenses", new ExpenseRequest(1m, new DateOnly(2024, 1, 10), "old", 1));
+
+        var list = await _client.GetFromJsonAsync<List<ExpenseResponse>>("/api/expenses?to=2024-12-31");
+
+        Assert.NotNull(list);
+        Assert.NotEmpty(list);
+        Assert.All(list, e => Assert.True(e.Date <= new DateOnly(2024, 12, 31)));
+    }
 }

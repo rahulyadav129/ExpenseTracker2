@@ -14,7 +14,7 @@ public static class ExpenseEndpoints
             int? categoryId, DateOnly? from, DateOnly? to,
             AppDbContext db, CancellationToken ct) =>
         {
-            var query = db.Expenses.AsNoTracking().AsQueryable();
+            var query = db.Expenses.AsQueryable();
 
             if (categoryId is not null)
             {
