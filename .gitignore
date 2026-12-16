@@ -6,6 +6,7 @@ obj/
 TestResults/
 .vs/
 .idea/
+# .vscode/mcp.json is tracked on purpose (added with git add -f); everything else here is personal.
 .vscode/
 *.user
 *.suo
