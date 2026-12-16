@@ -6,7 +6,8 @@ obj/
 TestResults/
 .vs/
 .idea/
-.vscode/
+.vscode/*
+!.vscode/mcp.json
 *.user
 *.suo
 
