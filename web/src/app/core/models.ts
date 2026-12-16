@@ -14,3 +14,10 @@ export interface Expense {
 }
 
 export type ExpenseRequest = Pick<Expense, 'amount' | 'date' | 'note' | 'categoryId'>;
+
+export interface BudgetStatus {
+  budget: number | null;
+  spent: number;
+  remaining: number | null;
+  isOverBudget: boolean;
+}
