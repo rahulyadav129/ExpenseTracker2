@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Category, Expense, ExpenseRequest } from './models';
@@ -8,9 +8,12 @@ export class ApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = 'http://localhost:60252/api';
 
-  getExpenses(categoryId?: number): Observable<Expense[]> {
-    const query = categoryId ? `?categoryId=${categoryId}` : '';
-    return this.http.get<Expense[]>(`${this.baseUrl}/expenses${query}`);
+  getExpenses(categoryId?: number, from?: string, to?: string): Observable<Expense[]> {
+    let params = new HttpParams();
+    if (categoryId) params = params.set('categoryId', categoryId);
+    if (from) params = params.set('from', from);
+    if (to) params = params.set('to', to);
+    return this.http.get<Expense[]>(`${this.baseUrl}/expenses`, { params });
   }
 
   createExpense(request: ExpenseRequest): Observable<Expense> {

@@ -4,3 +4,5 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.5rem; border-bottom: 1px solid #ddd; text-align: left; }
 .num { text-align: right; }
 .error { color: #b00020; }
+.filter { display: flex; gap: 1rem; align-items: end; margin-bottom: 1rem; }
+.filter label { display: flex; flex-direction: column; font-size: 0.85rem; }

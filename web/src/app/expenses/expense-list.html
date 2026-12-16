@@ -19,6 +19,12 @@
   <button type="submit">Add expense</button>
 </form>
 
+<div class="filter">
+  <label>From <input #fromInput type="date" [value]="from()" (change)="setFrom(fromInput.value)" /></label>
+  <label>To <input #toInput type="date" [value]="to()" (change)="setTo(toInput.value)" /></label>
+  <button type="button" (click)="clearFilter()">Clear</button>
+</div>
+
 <table>
   <thead>
     <tr><th>Date</th><th>Category</th><th>Note</th><th class="num">Amount</th><th></th></tr>

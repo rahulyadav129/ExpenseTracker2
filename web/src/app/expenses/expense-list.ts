@@ -26,6 +26,9 @@ export class ExpenseList {
     categoryId: [0, [Validators.required, Validators.min(1)]],
   });
 
+  protected readonly from = signal('');
+  protected readonly to = signal('');
+
   constructor() {
     this.api.getCategories().subscribe((c) => this.categories.set(c));
     this.load();
@@ -53,9 +56,30 @@ export class ExpenseList {
     });
   }
 
+  protected setFrom(value: string): void {
+    this.from.set(value);
+    this.load();
+  }
+
+  protected setTo(value: string): void {
+    this.to.set(value);
+    this.load();
+  }
+
+  protected clearFilter(): void {
+    this.from.set('');
+    this.to.set('');
+    this.load();
+  }
+
   private load(): void {
     this.error.set(null);
-    this.api.getExpenses().subscribe({
+    if (this.from() && this.to() && this.from() > this.to()) {
+      this.expenses.set([]);
+      this.error.set('"From" must not be later than "To".');
+      return;
+    }
+    this.api.getExpenses(undefined, this.from(), this.to()).subscribe({
       next: (e) => this.expenses.set(e),
       error: () => this.error.set('Could not load expenses. Is the API running?'),
     });
