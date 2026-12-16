@@ -20,8 +20,8 @@
 </form>
 
 <div class="filter">
-  <label>From <input type="date" [value]="from()" (change)="setFrom($any($event.target).value)" /></label>
-  <label>To <input type="date" [value]="to()" (change)="setTo($any($event.target).value)" /></label>
+  <label>From <input #fromInput type="date" [value]="from()" (change)="setFrom(fromInput.value)" /></label>
+  <label>To <input #toInput type="date" [value]="to()" (change)="setTo(toInput.value)" /></label>
   <button type="button" (click)="clearFilter()">Clear</button>
 </div>
 
