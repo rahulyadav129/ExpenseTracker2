@@ -67,3 +67,15 @@ test('reports a missing JIRA_BASE_URL clearly', () => {
   const { errors } = validate({ ...good, baseUrl: '' });
   assert.match(errors.join('\n'), /JIRA_BASE_URL is not set/);
 });
+
+test('rejects hidden text smuggled inside nested HTML comments', () => {
+  const sneaky = goodBody.replace(/## Rollback[\s\S]*$/, '## Rollback\n<!<!-- a -->-- this is hidden filler text -->\n');
+  const { errors } = validate({ ...good, body: sneaky });
+  assert.deepEqual(errors, ['Section "## Rollback" is empty or too short (needs at least 10 characters of real content).']);
+});
+
+test('treats an unterminated comment as hiding the rest of the section', () => {
+  const open = goodBody.replace(/## Rollback[\s\S]*$/, '## Rollback\n<!-- never closed, so this is not real content\n');
+  const { errors } = validate({ ...good, body: open });
+  assert.match(errors.join('\n'), /"## Rollback" is empty or too short/);
+});

@@ -8,11 +8,22 @@ const MIN_SECTION_LENGTH = 10;
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** Removes HTML comments repeatedly, so nested forms like `<!<!-- x -->-- y -->` cannot survive one pass. */
+function stripHtmlComments(text) {
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(/<!--[\s\S]*?-->/g, '');
+  } while (text !== previous);
+  // An unterminated comment hides everything after it in HTML, so drop that too.
+  return text.replace(/<!--[\s\S]*$/, '');
+}
+
 /** Returns the text under a `## heading`, without HTML comments (template hints). */
 function sectionText(body, heading) {
   const match = new RegExp(`^##\\s+${escapeRegex(heading)}\\s*$([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))`, 'im').exec(body);
   if (!match) return null;
-  return match[1].replace(/<!--[\s\S]*?-->/g, '').trim();
+  return stripHtmlComments(match[1]).trim();
 }
 
 export function validate({ title = '', body = '', branch = '', baseUrl = '' }) {
