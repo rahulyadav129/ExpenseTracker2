@@ -75,6 +75,7 @@ export class ExpenseList {
   private load(): void {
     this.error.set(null);
     if (this.from() && this.to() && this.from() > this.to()) {
+      this.expenses.set([]);
       this.error.set('"From" must not be later than "To".');
       return;
     }
