@@ -18,7 +18,7 @@ Produce an evidence-based readiness verdict for the current branch. Read-only: n
 3. **Standards**: check each changed file against `CLAUDE.md`. Report only real violations, each with `file:line`, why it matters and a concrete fix.
 4. **Tests**: for each new or changed behaviour, find the test covering it. List behaviours with no test, and offer to draft them in the repo's existing style. Run `dotnet test` and, if `web/` changed, `npx ng test --watch=false` from `web/`; report the results as they are.
 5. **Risk**: note migrations or schema changes, breaking API contracts, security issues (injection, missing validation, secrets, missing authorization) and performance concerns (N+1 queries, unbounded lists).
-6. **PR description**: draft it with Summary, Changes, How tested, Risks, Rollback and the Jira link.
+6. **PR description**: draft it in exactly the format enforced by the "PR format" CI check (see `.github/pull_request_template.md`). The first line is `Jira: <base>/browse/<KEY>`, where the base URL comes from the ticket's own URL (never invented) and the key is the one in the branch name. It is followed by `## Summary`, `## Changes`, `## How tested`, `## Risks` and `## Rollback`, each with real content. Also propose the PR title as `<KEY> Short description`. If the branch name has no Jira key, say so and mark the verdict NOT READY.
 
 ## Output format
 ```

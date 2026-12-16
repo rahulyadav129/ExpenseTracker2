@@ -25,6 +25,7 @@
 - No `any`; shared types live in `core/models.ts`.
 
 ## Pull requests
-- One Jira ticket per PR; branch name `feature/<JIRA-KEY>-short-description`; PR title starts with the key.
-- A PR must describe what changed, how it was tested, risks and rollback.
+- One Jira ticket per PR; branch name `feature/<JIRA-KEY>-short-description`; PR title starts with the key (`ET-123 Short description`).
+- The PR description follows `.github/pull_request_template.md`: first line `Jira: <site>/browse/<KEY>` (same key as the title), then non-empty `## Summary`, `## Changes`, `## How tested`, `## Risks` and `## Rollback`.
+- The "PR format" CI check enforces all of this and, once it passes, adds the PR link to the Jira ticket. Fix a failing check by editing the PR, not by bypassing it.
 - Run the `pr-readiness-review` skill before requesting human review.
