@@ -11,9 +11,13 @@ jobs:
   validate:
     name: PR format
     runs-on: ubuntu-latest
+    # Dependabot PRs are machine-generated and cannot carry a Jira key or our branch naming.
+    # They are exempt only when the author is the bot AND the branch is dependabot/*;
+    # backend, frontend and CodeQL still run on them. A skipped job counts as passed for required checks.
+    if: ${{ !(github.event.pull_request.user.login == 'dependabot[bot]' && startsWith(github.head_ref, 'dependabot/')) }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
       - name: Unit-test the validator
@@ -38,8 +42,8 @@ jobs:
       JIRA_USER_EMAIL: ${{ secrets.JIRA_USER_EMAIL }}
       JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
       - name: Add PR link to the Jira ticket

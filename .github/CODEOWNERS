@@ -1,0 +1,7 @@
+# Changes to CI, security scanning, PR rules and AI tooling need an owner's review.
+# Enforced when the branch ruleset has "Require review from Code Owners" turned on.
+# Replace the user with a team (for example @your-org/tech-leads) in an organization.
+/.github/     @rahulyadav129
+/.claude/     @rahulyadav129
+/.mcp.json    @rahulyadav129
+/CLAUDE.md    @rahulyadav129
