@@ -1,0 +1,52 @@
+name: PR format
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: PR format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Unit-test the validator
+        run: node --test ".github/scripts/*.test.mjs"
+      # PR text is passed through env vars, never interpolated into the shell command (script-injection safe).
+      - name: Validate title, branch, Jira URL and sections
+        run: node .github/scripts/validate-pr.mjs
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BRANCH: ${{ github.head_ref }}
+          JIRA_BASE_URL: ${{ vars.JIRA_BASE_URL }}
+
+  link-jira:
+    name: Link PR to Jira
+    needs: validate
+    runs-on: ubuntu-latest
+    # Jira being down must never block a merge, and fork PRs have no secrets.
+    continue-on-error: true
+    env:
+      JIRA_BASE_URL: ${{ vars.JIRA_BASE_URL }}
+      JIRA_USER_EMAIL: ${{ secrets.JIRA_USER_EMAIL }}
+      JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Add PR link to the Jira ticket
+        if: ${{ env.JIRA_API_TOKEN != '' }}
+        run: node .github/scripts/link-jira.mjs
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
