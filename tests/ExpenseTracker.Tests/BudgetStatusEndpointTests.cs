@@ -201,4 +201,49 @@ public class BudgetStatusEndpointTests : IClassFixture<ApiFactory>
         Assert.Equal(0.30m, status.Spent);
         Assert.Equal(0.70m, status.Remaining);
     }
+
+    [Theory]
+    [InlineData("0001-01")]
+    [InlineData("9999-12")]
+    public async Task BudgetStatus_AtTheEdgesOfTheDateRange_DoesNotFail(string month)
+    {
+        var id = await CreateCategoryAsync(10m);
+
+        var status = await GetStatusAsync(id, month);
+
+        Assert.Equal(new BudgetStatusBody(10m, 0m, 10m, false), status);
+    }
+
+    private sealed record CategoryStatusBody(int CategoryId, decimal? Budget, decimal Spent, decimal? Remaining, bool IsOverBudget);
+
+    [Fact]
+    public async Task AllBudgetStatuses_ReturnsOneEntryPerBudgetedCategoryForTheMonth()
+    {
+        var over = await CreateCategoryAsync(10m);
+        var under = await CreateCategoryAsync(100m);
+        var noBudget = await CreateCategoryAsync(null);
+        await AddExpenseAsync(over, 15m, "2026-04-01");
+        await AddExpenseAsync(over, 99m, "2026-05-01");
+        await AddExpenseAsync(under, 20m, "2026-04-30");
+        await AddExpenseAsync(noBudget, 5m, "2026-04-10");
+
+        var response = await _client.GetAsync("/api/categories/budget-status?month=2026-04");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var all = (await response.Content.ReadFromJsonAsync<List<CategoryStatusBody>>())!;
+
+        Assert.Equal(new CategoryStatusBody(over, 10m, 15m, -5m, true), all.Single(s => s.CategoryId == over));
+        Assert.Equal(new CategoryStatusBody(under, 100m, 20m, 80m, false), all.Single(s => s.CategoryId == under));
+        Assert.DoesNotContain(all, s => s.CategoryId == noBudget);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("?month=2026-13")]
+    [InlineData("?month=abc")]
+    public async Task AllBudgetStatuses_WithMissingOrMalformedMonth_ReturnsBadRequest(string query)
+    {
+        var response = await _client.GetAsync($"/api/categories/budget-status{query}");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 }

@@ -4,6 +4,10 @@
   <p role="alert" style="color: #b00020">{{ message }}</p>
 }
 
+@if (statusError(); as message) {
+  <p role="alert" style="color: #b00020">{{ message }}</p>
+}
+
 <form [formGroup]="form" (ngSubmit)="add()">
   <label>Name <input type="text" formControlName="name" maxlength="50" /></label>
   <label>Monthly budget <input type="number" step="0.01" formControlName="monthlyBudget" /></label>
