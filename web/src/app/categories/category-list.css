@@ -1,0 +1,9 @@
+.over-budget {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.75rem;
+  background: #b00020;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: bold;
+}

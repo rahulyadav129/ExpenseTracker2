@@ -7,3 +7,5 @@ public record ExpenseResponse(int Id, decimal Amount, DateOnly Date, string? Not
 public record CategoryRequest(string? Name, decimal? MonthlyBudget);
 
 public record CategoryResponse(int Id, string Name, decimal? MonthlyBudget);
+
+public record BudgetStatusResponse(decimal? Budget, decimal Spent, decimal? Remaining, bool IsOverBudget);

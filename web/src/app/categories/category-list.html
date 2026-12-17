@@ -15,6 +15,9 @@
     <li>
       {{ category.name }}
       @if (category.monthlyBudget !== null) { ({{ category.monthlyBudget | currency }}/month) }
+      @if (statuses()[category.id]?.isOverBudget) {
+        <span class="over-budget">Over budget</span>
+      }
       <button type="button" (click)="remove(category.id)">Delete</button>
     </li>
   }

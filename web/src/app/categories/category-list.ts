@@ -2,12 +2,13 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../core/api.service';
-import { Category } from '../core/models';
+import { BudgetStatus, Category } from '../core/models';
 
 @Component({
   selector: 'app-category-list',
   imports: [ReactiveFormsModule, CurrencyPipe],
   templateUrl: './category-list.html',
+  styleUrl: './category-list.css',
 })
 export class CategoryList {
   private readonly api = inject(ApiService);
@@ -15,6 +16,7 @@ export class CategoryList {
 
   protected readonly categories = signal<Category[]>([]);
   protected readonly error = signal<string | null>(null);
+  protected readonly statuses = signal<Record<number, BudgetStatus>>({});
 
   protected readonly form = this.fb.group({
     name: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(50)]),
@@ -49,6 +51,25 @@ export class CategoryList {
 
   private load(): void {
     this.error.set(null);
-    this.api.getCategories().subscribe((c) => this.categories.set(c));
+    this.api.getCategories().subscribe((categories) => {
+      this.categories.set(categories);
+      this.loadBudgetStatuses(categories);
+    });
   }
+
+  // Only categories with a budget can be over budget, so only those are asked for their status.
+  private loadBudgetStatuses(categories: Category[]): void {
+    const month = currentMonth();
+    for (const category of categories.filter((c) => c.monthlyBudget !== null)) {
+      this.api.getBudgetStatus(category.id, month).subscribe({
+        next: (status) => this.statuses.update((all) => ({ ...all, [category.id]: status })),
+        error: () => this.error.set('Could not load the budget status of a category.'),
+      });
+    }
+  }
+}
+
+function currentMonth(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 }
