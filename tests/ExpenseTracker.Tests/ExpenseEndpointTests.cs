@@ -132,6 +132,65 @@ public class ExpenseEndpointTests : IClassFixture<ApiFactory>
         Assert.Equal(["range-10", "range-20"], list.Select(e => e.Note).Order().ToArray());
     }
 
+    private static DateOnly UtcToday => DateOnly.FromDateTime(DateTime.UtcNow);
+
+    private static ExpenseRequest RequestOn(DateOnly date) => new(5m, date, "dated", 1);
+
+    [Theory]
+    [Trait("AC", "ET-3-2")]
+    [Trait("AC", "ET-3-4")]
+    [InlineData(-1)]
+    [InlineData(0)]
+    public async Task Create_DatedTodayOrEarlier_IsAccepted(int dayOffset)
+    {
+        var response = await _client.PostAsJsonAsync("/api/expenses", RequestOn(UtcToday.AddDays(dayOffset)));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
+    [Trait("AC", "ET-3-1")]
+    [Trait("AC", "ET-3-4")]
+    public async Task Create_DatedTomorrow_ReturnsValidationProblemOnDate()
+    {
+        var response = await _client.PostAsJsonAsync("/api/expenses", RequestOn(UtcToday.AddDays(1)));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<Microsoft.AspNetCore.Http.HttpValidationProblemDetails>();
+        Assert.NotNull(problem);
+        Assert.Contains("date", problem.Errors.Keys);
+    }
+
+    [Theory]
+    [Trait("AC", "ET-3-2")]
+    [Trait("AC", "ET-3-4")]
+    [InlineData(-1)]
+    [InlineData(0)]
+    public async Task Update_DatedTodayOrEarlier_IsAccepted(int dayOffset)
+    {
+        var created = await (await _client.PostAsJsonAsync("/api/expenses", ValidRequest()))
+            .Content.ReadFromJsonAsync<ExpenseResponse>();
+
+        var response = await _client.PutAsJsonAsync($"/api/expenses/{created!.Id}", RequestOn(UtcToday.AddDays(dayOffset)));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    [Trait("AC", "ET-3-1")]
+    [Trait("AC", "ET-3-4")]
+    public async Task Update_DatedTomorrow_ReturnsBadRequestAndKeepsOriginalDate()
+    {
+        var created = await (await _client.PostAsJsonAsync("/api/expenses", ValidRequest()))
+            .Content.ReadFromJsonAsync<ExpenseResponse>();
+
+        var response = await _client.PutAsJsonAsync($"/api/expenses/{created!.Id}", RequestOn(UtcToday.AddDays(1)));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var stored = await _client.GetFromJsonAsync<ExpenseResponse>($"/api/expenses/{created.Id}");
+        Assert.Equal(created.Date, stored!.Date);
+    }
+
     [Fact]
     public async Task List_FromLaterThanTo_ReturnsValidationProblem()
     {
