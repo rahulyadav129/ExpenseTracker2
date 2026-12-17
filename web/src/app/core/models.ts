@@ -15,7 +15,8 @@ export interface Expense {
 
 export type ExpenseRequest = Pick<Expense, 'amount' | 'date' | 'note' | 'categoryId'>;
 
-export interface BudgetStatus {
+export interface CategoryBudgetStatus {
+  categoryId: number;
   budget: number | null;
   spent: number;
   remaining: number | null;

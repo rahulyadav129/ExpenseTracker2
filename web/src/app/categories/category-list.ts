@@ -2,7 +2,7 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../core/api.service';
-import { BudgetStatus, Category } from '../core/models';
+import { Category, CategoryBudgetStatus } from '../core/models';
 
 @Component({
   selector: 'app-category-list',
@@ -16,7 +16,8 @@ export class CategoryList {
 
   protected readonly categories = signal<Category[]>([]);
   protected readonly error = signal<string | null>(null);
-  protected readonly statuses = signal<Record<number, BudgetStatus>>({});
+  protected readonly statuses = signal<Record<number, CategoryBudgetStatus>>({});
+  protected readonly statusError = signal<string | null>(null);
 
   protected readonly form = this.fb.group({
     name: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(50)]),
@@ -53,19 +54,18 @@ export class CategoryList {
     this.error.set(null);
     this.api.getCategories().subscribe((categories) => {
       this.categories.set(categories);
-      this.loadBudgetStatuses(categories);
+      this.loadBudgetStatuses();
     });
   }
 
-  // Only categories with a budget can be over budget, so only those are asked for their status.
-  private loadBudgetStatuses(categories: Category[]): void {
-    const month = currentMonth();
-    for (const category of categories.filter((c) => c.monthlyBudget !== null)) {
-      this.api.getBudgetStatus(category.id, month).subscribe({
-        next: (status) => this.statuses.update((all) => ({ ...all, [category.id]: status })),
-        error: () => this.error.set('Could not load the budget status of a category.'),
-      });
-    }
+  // One request for every budgeted category, so the page makes a constant number of calls.
+  private loadBudgetStatuses(): void {
+    this.statusError.set(null);
+    this.api.getBudgetStatuses(currentMonth()).subscribe({
+      next: (list) =>
+        this.statuses.set(Object.fromEntries(list.map((s) => [s.categoryId, s]))),
+      error: () => this.statusError.set('Could not load the budget status of the categories.'),
+    });
   }
 }
 
