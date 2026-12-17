@@ -33,3 +33,4 @@
 - Third-party GitHub Actions are pinned to a full commit SHA with the version in a trailing comment; Dependabot bumps them. Never use a floating tag such as `@v4`.
 - `.github/`, `.claude/`, `.mcp.json` and `CLAUDE.md` are covered by CODEOWNERS.
 - Run the `pr-readiness-review` skill before requesting human review.
+- Architecture decisions are recorded in `docs/decisions/`; the `architecture-verification` skill checks a change against them.
