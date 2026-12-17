@@ -15,6 +15,7 @@
 - Validate input and return `Results.ValidationProblem` (400); duplicate or in-use resources return 409; missing return 404.
 - No secrets or connection strings in code; use configuration.
 - Every new endpoint needs integration tests in `tests/` for the happy path and the main failure paths. Tests use `ApiFactory` (in-memory SQLite), never the real DB file.
+- A test that verifies a Jira acceptance criterion carries `[Trait("AC", "<KEY>-<n>")]` (for example `ET-2-1`), so `dotnet test --filter "AC=ET-2-1"` runs the tests for one criterion. Angular specs start the test name with `[<KEY>-AC<n>]`. The `jira-test-generator` skill produces these.
 
 ## Angular standards
 - Standalone components, `inject()` for DI, signals for component state.
