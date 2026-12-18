@@ -1,0 +1,33 @@
+{
+  "$comment": "Single place a team edits. {{PROJECT_KEY}} and {{READY_STATUS}} come from the GATE_PROJECT_KEY and GATE_READY_STATUS environment variables (repo variables in the workflow).",
+  "jql": "project = {{PROJECT_KEY}} AND issuetype in (Story, Task, Bug) AND status = \"{{READY_STATUS}}\" AND labels not in (skip-quality-gate) ORDER BY updated DESC",
+  "maxIssues": 25,
+  "goal": {
+    "requiredForTypes": ["Story"],
+    "patterns": ["\\bas an? [^\\n]{2,80}?,? i (want|need|can)\\b", "\\bso that\\b", "\\bin order to\\b"],
+    "weakHeadings": ["goal", "why", "purpose", "context", "background", "problem"]
+  },
+  "acceptanceCriteria": {
+    "headings": ["acceptance criteria", "acceptance", "ac", "definition of done"],
+    "minItems": 1,
+    "maxItems": 8,
+    "maxItemChars": 280,
+    "vagueWords": ["fast", "quick", "quickly", "user-friendly", "intuitive", "properly", "correctly", "appropriate", "appropriately", "nice", "efficient", "robust", "seamless", "warning"],
+    "sectionEnders": ["scope", "out of scope", "notes", "dependencies", "technical notes", "design", "risks", "open questions"]
+  },
+  "ambiguity": {
+    "blockingMarkers": ["\\btbd\\b", "\\bto be decided\\b", "\\?\\?+", "\\bfigure out\\b"],
+    "weakMarkers": ["\\betc\\.?", "\\band so on\\b", "\\band more\\b", "\\bas needed\\b", "\\bif possible\\b", "\\bmaybe\\b", "\\bprobably\\b", "\\bvarious\\b"]
+  },
+  "edgeCases": {
+    "failurePathKeywords": ["invalid", "error", "fail", "reject", "empty", "missing", "not found", "duplicate", "conflict", "unauthori[sz]ed", "forbidden", "boundary", "boundaries", "limit", "maximum", "minimum", "negative", "zero", "null", "400", "401", "403", "404", "409", "500", "yesterday", "tomorrow", "overflow", "timeout"]
+  },
+  "scope": {
+    "maxDescriptionChars": 3000,
+    "minDescriptionChars": 40
+  },
+  "output": {
+    "postComment": false,
+    "commentOnlyWhenNotReady": true
+  }
+}
