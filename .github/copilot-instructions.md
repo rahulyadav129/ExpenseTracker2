@@ -19,3 +19,8 @@
 - Third-party GitHub Actions are pinned to a full commit SHA with the version in a trailing comment. Never use a floating tag such as `@v4`.
 - Before requesting human review, run the `pr-readiness-review` skill.
 - Architecture decisions are recorded in `docs/decisions/`; the `architecture-verification` skill checks a change against them.
+
+## AI use cases
+- Generic, reusable AI workflow use cases live in `usecases/` (index: `usecases/README.md`); they add no rules of their own beyond the ones above.
+- Config files, edit these rather than the scripts: `.github/skills/pr-readiness-review/config.md`, `.github/skills/jira-test-generator/story-tests.config.json`, `usecases/03-story-quality-gate/definition-of-ready.json`, `docs/decisions/` (ADRs), `usecases/05-sprint-health-digest/digest.config.json`.
+- Before opening a PR, optionally run `node .github/skills/jira-test-generator/tag-check.mjs --base origin/main` (test tags) and `node usecases/04-architecture-guard/tools/adr-check.mjs --base origin/main` (ADR rules).

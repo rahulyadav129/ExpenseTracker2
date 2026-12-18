@@ -65,7 +65,7 @@ Short answer: **yes, for automatic criteria checking; no, for the gate to run at
 
 | Candidate | Decision and reason |
 |---|---|
-| Hooks (e.g. Claude Code `PreToolUse` on `gh pr create`, git `pre-push`) | **Left out.** Would change the workflow (forces a gate on every push/PR, slows every run, can annoy), works only in Claude Code, and duplicates what CI already enforces for format. **Not verified** (not tried); reason is design-based. Reconsider if the team wants a hard local gate. |
+| Hooks (e.g. Claude Code `PreToolUse` on `gh pr create`, git `pre-push`) | **Left out.** Would change the workflow (forces a gate on every push/PR, slows every run, can annoy), works only in Claude Code, and duplicates what CI already enforces for format. **Not verified** (not tried); reason is design-based. Reconsider if the team wants a hard local gate. (UC4 and UC2 ship optional git hooks for their own deterministic checks; that is a different, narrower case. See `../README.md`.) |
 | GitHub MCP server | Left out: evidence in 3.2. |
 | Automation / scheduled agent that comments on PRs | Left out: write access to PRs, noisy, and changes the workflow into bot-driven review. |
 | Separate standards MCP / RAG | Left out: standards are one small file; no need for retrieval. |
@@ -114,7 +114,7 @@ GitHub Copilot `.vscode/mcp.json`:
 ```
 `config.md` (the one file you edit): see `template/*/.../config.md`. Key rows: base branch, tracker (`jira|github-issues|none`), key pattern, base URL, standards files, test commands per path glob.
 
-**Shared files in this demo repo that need owner changes (not done here, out of scope):** `CLAUDE.md` / `.github/copilot-instructions.md` should keep one line pointing at the skill ("Run `pr-readiness-review` before requesting review"); they already do. Add `usecases/` and the skill `config.md` to CODEOWNERS if the team wants config changes reviewed (`.github/` is already covered).
+**Shared files (integrated later by ET-18, see `../README.md`):** `CLAUDE.md` / `.github/copilot-instructions.md` should keep one line pointing at the skill ("Run `pr-readiness-review` before requesting review"); they already do. Add `usecases/` and the skill `config.md` to CODEOWNERS if the team wants config changes reviewed (`.github/` is already covered).
 
 In this repo the live copies (`.claude/skills/pr-readiness-review/`, `.github/skills/pr-readiness-review/`) are the generic skill plus a `config.md` filled with this project's values (ET key pattern, .NET/Angular commands). The old `pr-format.yml` remains the live CI and was not modified.
 
