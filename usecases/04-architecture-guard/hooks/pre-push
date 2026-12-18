@@ -1,0 +1,14 @@
+#!/bin/sh
+# Architecture guard, pre-push: deterministic ADR rules only (<1s, no network, no LLM).
+# Install once per clone: git config core.hooksPath .githooks
+# Bypass in an emergency: git push --no-verify (CI runs the same check and will still fail).
+GUARD="${ADR_GUARD_SCRIPT:-tools/architecture-guard/adr-check.mjs}"
+BASE="${ADR_BASE:-origin/main}"
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "architecture-guard: node not found, skipping local check (CI will run it)" >&2
+  exit 0
+fi
+[ -f "$GUARD" ] || { echo "architecture-guard: $GUARD missing, skipping" >&2; exit 0; }
+
+exec node "$GUARD" --base "$BASE"
