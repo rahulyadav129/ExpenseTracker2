@@ -106,7 +106,7 @@ export function evaluate(issue, cfg) {
 
 export function renderMarkdown(r) {
   const out = [`### ${r.key} ${r.summary}`, `**Verdict: ${r.verdict}**`, '', '| Check | Rating | Evidence |', '|---|---|---|'];
-  for (const row of r.rows) out.push(`| ${row.check} | ${row.rating} | ${row.evidence.replace(/\|/g, '\\|')} |`);
+  for (const row of r.rows) out.push(`| ${row.check} | ${row.rating} | ${row.evidence.replace(/[\\|]/g, '\\$&')} |`);
   if (r.findings.length) {
     out.push('', 'Findings');
     r.findings.forEach((f, i) => out.push(`${i + 1}. [${f.severity}] ${f.finding} Evidence: ${f.evidence}`));
