@@ -13,3 +13,13 @@ One place owns the base URL, parameters and error shapes; components stay testab
 
 ## A change deviates if
 A file under `web/src/` other than `api.service.ts` (and its spec / test setup such as `provideHttpClient`) imports or injects `HttpClient`, or hardcodes an API URL.
+
+## Mechanical check
+Enforced by `adr-check` (use case 04) on added lines; judgement calls stay with the skill.
+
+```adr-check
+forbid: \bHttpClient\b|https?://localhost
+paths: web/src/**/*.ts
+except: web/src/**/api.service.ts, web/src/**/*.spec.ts
+message: HTTP only via core/api.service.ts (ADR-004)
+```

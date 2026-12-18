@@ -13,3 +13,12 @@ Cancelled requests stop doing work; untracked reads are cheaper and cannot be sa
 
 ## A change deviates if
 A DB-touching endpoint lacks the `CancellationToken`, calls a sync EF method (`ToList`, `Any`, `SaveChanges`, `.Result`, `.Wait()`), omits the token from an async call, or runs a read-only query without `AsNoTracking()`.
+
+## Mechanical check
+Enforced by `adr-check` (use case 04) on added lines; judgement calls stay with the skill.
+
+```adr-check
+forbid: \.SaveChanges\(|\.Result\b|\.Wait\(\)
+paths: src/**/Endpoints/*.cs
+message: use async EF (SaveChangesAsync) and await; no blocking calls (ADR-006)
+```

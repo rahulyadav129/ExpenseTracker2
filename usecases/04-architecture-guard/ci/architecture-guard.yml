@@ -1,0 +1,18 @@
+name: Architecture guard
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  adr-check:
+    runs-on: ubuntu-latest
+    steps:
+      # Same pinned SHA this repo's ci.yml uses; Dependabot keeps it current.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # Node 18+ is preinstalled on ubuntu-latest runners; no setup action needed.
+      - run: node tools/architecture-guard/adr-check.mjs --base "origin/${{ github.base_ref }}"
