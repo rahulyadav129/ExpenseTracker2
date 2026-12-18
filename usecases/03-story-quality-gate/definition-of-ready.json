@@ -1,6 +1,6 @@
 {
   "$comment": "Single place a team edits. {{PROJECT_KEY}} and {{READY_STATUS}} come from the GATE_PROJECT_KEY and GATE_READY_STATUS environment variables (repo variables in the workflow).",
-  "jql": "project = {{PROJECT_KEY}} AND issuetype in (Story, Task, Bug) AND status = \"{{READY_STATUS}}\" AND labels not in (skip-quality-gate) ORDER BY updated DESC",
+  "jql": "project = {{PROJECT_KEY}} AND issuetype in (Story, Task, Bug) AND status = \"{{READY_STATUS}}\" AND (labels is EMPTY OR labels != skip-quality-gate) ORDER BY updated DESC",
   "maxIssues": 25,
   "goal": {
     "requiredForTypes": ["Story"],
