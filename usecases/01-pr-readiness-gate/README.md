@@ -100,6 +100,8 @@ Source templates live in `usecases/01-pr-readiness-gate/template/`. Copy to the 
 
 The two `SKILL.md` files are byte-identical on purpose; only `config.md` differs (Copilot lists `.github/copilot-instructions.md` + `.github/instructions/*`, Claude lists `CLAUDE.md`).
 
+`.vscode/mcp.json` is gitignored in this demo repo (the template copy was force-added); in your repo make sure `.vscode/mcp.json` is committed or ignored per team preference.
+
 **Config snippets**
 
 Claude Code `.mcp.json`:
