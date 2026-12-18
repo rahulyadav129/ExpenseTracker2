@@ -1,0 +1,41 @@
+name: Sprint health digest
+
+# Read-only digest of blocked / slipping sprint work (Jira + GitHub). See usecases/05-sprint-health-digest/README.md.
+# Manual trigger only until the team has verified the output; then enable the schedule below.
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "30 3 * * 1-5"   # 03:30 UTC Mon-Fri, ahead of a morning stand-up; adjust to your timezone
+
+# Least privilege: the digest only reads PRs, checks and workflow runs. It writes nothing back to GitHub or Jira.
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  actions: read
+
+env:
+  # Adopting orgs: point this at the folder where digest.mjs, digest-lib.mjs and digest.config.json live.
+  DIGEST_DIR: usecases/05-sprint-health-digest
+
+jobs:
+  digest:
+    name: Sprint health digest
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Unit-test the digest logic
+        run: node --test "$DIGEST_DIR/digest.test.mjs"
+      - name: Build digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JIRA_USER_EMAIL: ${{ secrets.JIRA_USER_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          DIGEST_WEBHOOK_URL: ${{ secrets.DIGEST_WEBHOOK_URL }}
+        run: node "$DIGEST_DIR/digest.mjs" --config "$DIGEST_DIR/digest.config.json" --out digest.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sprint-health-digest
+          path: digest.md
+          retention-days: 14
