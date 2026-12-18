@@ -34,3 +34,8 @@
 - `.github/`, `.claude/`, `.mcp.json` and `CLAUDE.md` are covered by CODEOWNERS.
 - Run the `pr-readiness-review` skill before requesting human review.
 - Architecture decisions are recorded in `docs/decisions/`; the `architecture-verification` skill checks a change against them.
+
+## AI use cases
+- Generic, reusable AI workflow use cases live in `usecases/` (index: `usecases/README.md`); they add no rules of their own beyond the ones above.
+- Config files, edit these rather than the scripts: `.claude/skills/pr-readiness-review/config.md`, `.claude/skills/jira-test-generator/story-tests.config.json`, `usecases/03-story-quality-gate/definition-of-ready.json`, `docs/decisions/` (ADRs), `usecases/05-sprint-health-digest/digest.config.json`.
+- Before opening a PR, optionally run `node .claude/skills/jira-test-generator/tag-check.mjs --base origin/main` (test tags) and `node usecases/04-architecture-guard/tools/adr-check.mjs --base origin/main` (ADR rules).
