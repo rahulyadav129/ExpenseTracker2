@@ -1,0 +1,32 @@
+name: PR format
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: PR format
+    runs-on: ubuntu-latest
+    # Dependabot PRs are machine-generated and cannot carry a ticket key.
+    if: ${{ !(github.event.pull_request.user.login == 'dependabot[bot]' && startsWith(github.head_ref, 'dependabot/')) }}
+    steps:
+      # Pin third-party actions to a full commit SHA in your org; these SHAs are the ones this repo already uses.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Unit-test the validator
+        run: node --test ".github/scripts/*.test.mjs"
+      # PR text goes through env vars, never interpolated into the shell command (script-injection safe).
+      - name: Validate title, branch, ticket link and sections
+        run: node .github/scripts/validate-pr.mjs
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BRANCH: ${{ github.head_ref }}
+          TRACKER_BASE_URL: ${{ vars.TRACKER_BASE_URL }}   # repo variable; empty skips the link-line check
+          KEY_PATTERN: ${{ vars.KEY_PATTERN }}             # optional; default [A-Z][A-Z0-9]+-[0-9]+
