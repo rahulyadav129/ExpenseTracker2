@@ -18,3 +18,4 @@
 - The "PR format" CI check enforces this. Fix a failing check by editing the PR, never by bypassing it.
 - Third-party GitHub Actions are pinned to a full commit SHA with the version in a trailing comment. Never use a floating tag such as `@v4`.
 - Before requesting human review, run the `pr-readiness-review` skill.
+- Architecture decisions are recorded in `docs/decisions/`; the `architecture-verification` skill checks a change against them.
