@@ -82,7 +82,7 @@ tools/architecture-guard/adr-check.test.mjs   # optional, keeps the checker test
 
 **Git hook activation** (once per clone; put it in your onboarding script): `git config core.hooksPath .githooks`
 
-**Shared files this use case needs changed but this PR did not touch** (owner integrates): the instruction-file line above, `.claude/settings.json` permissions, and the new workflow file in `.github/workflows/` (snippet in `ci/architecture-guard.yml`). In this demo repo the script lives under `usecases/04-architecture-guard/tools/`; in an adopting repo use `tools/architecture-guard/` as shown.
+**Shared files this use case needs changed** (the instruction-file line was integrated by ET-18, see `../README.md`; the permissions snippet and the workflow remain opt-in): the instruction-file line above, `.claude/settings.json` permissions, and the new workflow file in `.github/workflows/` (snippet in `ci/architecture-guard.yml`). In this demo repo the script lives under `usecases/04-architecture-guard/tools/`; in an adopting repo use `tools/architecture-guard/` as shown.
 
 **ADR block format** (put in the ADR; template explains it):
 ````

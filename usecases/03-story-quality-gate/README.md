@@ -53,7 +53,7 @@ flowchart LR
 | Item | Version / scope | Access level | Used for |
 |---|---|---|---|
 | GitHub repository with Actions enabled | any | repo admin once, to add variables/secrets | runs the scheduled job |
-| Node.js | 24 (workflow uses `actions/setup-node`); local runs need 20+ | n/a | runs `story-gate.mjs` and its tests (verified on v24.14.1) |
+| Node.js | 24 (workflow uses `actions/setup-node`); local runs need 20+ (zero dependencies) | n/a | runs `story-gate.mjs` and its tests (verified on v24.14.1) |
 | Jira Cloud site | any | n/a | the tracker |
 | Jira bot/service account (recommended) | a dedicated Atlassian account, not a person | **Browse projects** on the target project only; add **Add comments** only if you enable comments | identity behind the token; least privilege |
 | Jira API token for that account | classic token inherits the account's permissions. Scoped token (if your org enforces them): `read:jira-work`; plus `write:jira-work` only for comments. Scoped tokens use `https://api.atlassian.com/ex/jira/<cloudId>` as base URL (**not verified**) | read-only by default | `GET /rest/api/3/search/jql` (list tickets and descriptions) |
