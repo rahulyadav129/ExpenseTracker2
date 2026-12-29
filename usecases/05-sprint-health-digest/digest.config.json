@@ -1,0 +1,20 @@
+{
+  "jira": {
+    "baseUrl": "https://YOUR-SITE.atlassian.net",
+    "projectKey": "YOUR_KEY",
+    "jql": "project = {PROJECT} AND sprint in openSprints()",
+    "fallbackJql": "project = {PROJECT} AND updated >= -14d"
+  },
+  "github": {
+    "repo": "",
+    "mergedLookbackDays": 14
+  },
+  "thresholds": {
+    "reviewWaitHours": 24,
+    "stalePrDays": 5,
+    "stuckTicketDays": 3
+  },
+  "output": {
+    "webhookEnv": "DIGEST_WEBHOOK_URL"
+  }
+}
