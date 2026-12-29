@@ -13,3 +13,12 @@ Binary floating point cannot represent 0.10 + 0.20 exactly. Budget comparisons (
 
 ## A change deviates if
 It adds a money property or calculation typed `double`/`float`, or casts money through them.
+
+## Mechanical check
+Enforced by `adr-check` (use case 04) on added lines; judgement calls stay with the skill.
+
+```adr-check
+forbid: \b(double|float)\b
+paths: src/**/Models/*.cs, src/**/Endpoints/*.cs
+message: money must be decimal, not double/float (ADR-001)
+```
