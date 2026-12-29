@@ -1,0 +1,25 @@
+{
+  "branchKeyRegex": "(?:^|/)([A-Za-z][A-Za-z0-9]+-\\d+)",
+  "traceabilityPath": "docs/traceability/{KEY}.md",
+  "ignoreMarker": "story-tests:ignore",
+  "languages": [
+    {
+      "name": "csharp-xunit",
+      "globs": ["tests/**/*.cs"],
+      "testMarker": "^\\s*\\[(Fact|Theory)\\b",
+      "tagRegex": "Trait\\(\\s*\"AC\"\\s*,\\s*\"(?<key>[A-Za-z][A-Za-z0-9]*-\\d+)-(?<n>\\d+)\"\\s*\\)",
+      "contiguousRegex": "^\\s*\\[",
+      "extraLinesAfter": 0,
+      "tagHint": "[Trait(\"AC\", \"<KEY>-<n>\")]"
+    },
+    {
+      "name": "typescript-vitest",
+      "globs": ["web/src/**/*.spec.ts"],
+      "testMarker": "^\\s*(it|test)(\\.each\\([^)]*\\))?\\(",
+      "tagRegex": "\\[(?<key>[A-Za-z][A-Za-z0-9]*-\\d+)-AC(?<n>\\d+)\\]",
+      "contiguousRegex": null,
+      "extraLinesAfter": 1,
+      "tagHint": "start the test name with [<KEY>-AC<n>]"
+    }
+  ]
+}

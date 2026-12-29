@@ -1,0 +1,5 @@
+#!/bin/sh
+# Git pre-commit hook: blocks a commit that adds an untagged test or leaves a criterion uncovered.
+# Install:  cp usecases/02-story-to-tests/template/git-hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+# (or point core.hooksPath at a tracked folder). Bypass in an emergency: git commit --no-verify (CI still runs the check).
+exec node tools/story-tests/tag-check.mjs --staged
