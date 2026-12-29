@@ -15,9 +15,52 @@ public static class CategoryEndpoints
             && DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out firstDay);
     }
 
+    private static IResult InvalidMonth() =>
+        Results.ValidationProblem(
+            new Dictionary<string, string[]> { ["month"] = ["Month is required and must look like yyyy-MM, e.g. 2026-03."] });
+
+    // The last day is computed directly because AddMonths(1) would overflow for 9999-12.
+    private static DateOnly LastDayOf(DateOnly firstDay) =>
+        new(firstDay.Year, firstDay.Month, DateTime.DaysInMonth(firstDay.Year, firstDay.Month));
+
+    private static (decimal? Budget, decimal Spent, decimal? Remaining, bool IsOverBudget) Evaluate(decimal? budget, decimal spent) =>
+        (budget, spent, budget - spent, budget is not null && spent > budget);
+
     public static void MapCategoryEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/categories");
+
+        group.MapGet("/budget-status", async (string? month, AppDbContext db, CancellationToken ct) =>
+        {
+            if (!TryParseMonth(month, out var firstDay))
+            {
+                return InvalidMonth();
+            }
+
+            var lastDay = LastDayOf(firstDay);
+            var budgeted = await db.Categories
+                .AsNoTracking()
+                .Where(c => c.MonthlyBudget != null)
+                .OrderBy(c => c.Name)
+                .Select(c => new { c.Id, c.MonthlyBudget })
+                .ToListAsync(ct);
+
+            // SQLite cannot SUM a decimal column in SQL, so the amounts are summed in memory (exact decimal math).
+            var expenses = await db.Expenses
+                .AsNoTracking()
+                .Where(e => e.Date >= firstDay && e.Date <= lastDay && e.Category.MonthlyBudget != null)
+                .Select(e => new { e.CategoryId, e.Amount })
+                .ToListAsync(ct);
+            var spentByCategory = expenses
+                .GroupBy(e => e.CategoryId)
+                .ToDictionary(g => g.Key, g => g.Sum(e => e.Amount));
+
+            return Results.Ok(budgeted.Select(c =>
+            {
+                var s = Evaluate(c.MonthlyBudget, spentByCategory.GetValueOrDefault(c.Id));
+                return new CategoryBudgetStatusResponse(c.Id, s.Budget, s.Spent, s.Remaining, s.IsOverBudget);
+            }).ToList());
+        });
 
         group.MapGet("/", async (AppDbContext db, CancellationToken ct) =>
             Results.Ok(await db.Categories
@@ -59,8 +102,7 @@ public static class CategoryEndpoints
         {
             if (!TryParseMonth(month, out var firstDay))
             {
-                return Results.ValidationProblem(
-                    new Dictionary<string, string[]> { ["month"] = ["Month is required and must look like yyyy-MM, e.g. 2026-03."] });
+                return InvalidMonth();
             }
 
             var category = await db.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id, ct);
@@ -69,22 +111,17 @@ public static class CategoryEndpoints
                 return Results.NotFound();
             }
 
-            var nextMonth = firstDay.AddMonths(1);
+            var lastDay = LastDayOf(firstDay);
 
             // SQLite cannot SUM a decimal column in SQL, so the amounts are summed in memory (exact decimal math).
             var amounts = await db.Expenses
                 .AsNoTracking()
-                .Where(e => e.CategoryId == id && e.Date >= firstDay && e.Date < nextMonth)
+                .Where(e => e.CategoryId == id &&                 e.Date >= firstDay && e.Date <= lastDay)
                 .Select(e => e.Amount)
                 .ToListAsync(ct);
-            var spent = amounts.Sum();
 
-            var budget = category.MonthlyBudget;
-            return Results.Ok(new BudgetStatusResponse(
-                budget,
-                spent,
-                budget - spent,
-                IsOverBudget: budget is not null && spent > budget));
+                            var s = Evaluate(category.MonthlyBudget, amounts.Sum());
+                            return Results.Ok(new BudgetStatusResponse(s.Budget, s.Spent, s.Remaining, s.IsOverBudget));
         });
 
         group.MapDelete("/{id:int}", async (int id, AppDbContext db, CancellationToken ct) =>

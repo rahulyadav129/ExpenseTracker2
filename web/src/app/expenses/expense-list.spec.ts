@@ -83,3 +83,69 @@ describe('ExpenseList date filter', () => {
     expect(root.querySelectorAll('tbody tr td.num').length).toBe(0);
   });
 });
+
+describe('ExpenseList future-dated expenses', () => {
+  let createExpense: ReturnType<typeof vi.fn>;
+  let fixture: ReturnType<typeof TestBed.createComponent<ExpenseList>>;
+  let root: HTMLElement;
+
+  const iso = (offsetDays: number) => {
+    const d = new Date();
+    d.setUTCDate(d.getUTCDate() + offsetDays);
+    return d.toISOString().slice(0, 10);
+  };
+
+  const submitWithDate = async (date: string) => {
+    const dateInput = root.querySelector<HTMLInputElement>('.expense-form input[type="date"]')!;
+    dateInput.value = date;
+    dateInput.dispatchEvent(new Event('input'));
+    const amount = root.querySelector<HTMLInputElement>('.expense-form input[type="number"]')!;
+    amount.value = '5';
+    amount.dispatchEvent(new Event('input'));
+    const category = root.querySelector<HTMLSelectElement>('.expense-form select')!;
+    category.value = '1';
+    category.dispatchEvent(new Event('change'));
+    root.querySelector<HTMLFormElement>('.expense-form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    createExpense = vi.fn(() => of(expense(1, 5, iso(0))));
+    await TestBed.configureTestingModule({
+      imports: [ExpenseList],
+      providers: [
+        {
+          provide: ApiService,
+          useValue: {
+            getExpenses: () => of([]),
+            getCategories: () => of([{ id: 1, name: 'Food', monthlyBudget: null }]),
+            createExpense,
+            deleteExpense: vi.fn(),
+          },
+        },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(ExpenseList);
+    root = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    fixture.detectChanges();
+  });
+
+  it('[ET-3-AC3] the date input has max set to today', () => {
+    const input = root.querySelector<HTMLInputElement>('.expense-form input[type="date"]')!;
+    expect(input.max).toBe(iso(0));
+  });
+
+  it('[ET-3-AC1] rejects a future date with a message and does not call the API', async () => {
+    await submitWithDate(iso(1));
+    expect(createExpense).not.toHaveBeenCalled();
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('must not be in the future');
+  });
+
+  it('[ET-3-AC2] accepts today', async () => {
+    await submitWithDate(iso(0));
+    expect(createExpense).toHaveBeenCalledTimes(1);
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+  });
+});

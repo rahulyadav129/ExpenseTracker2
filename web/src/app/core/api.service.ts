@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { BudgetStatus, Category, Expense, ExpenseRequest } from './models';
+import { Category, CategoryBudgetStatus, Expense, ExpenseRequest } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -32,9 +32,9 @@ export class ApiService {
     return this.http.post<Category>(`${this.baseUrl}/categories`, { name, monthlyBudget });
   }
 
-  getBudgetStatus(categoryId: number, month: string): Observable<BudgetStatus> {
+  getBudgetStatuses(month: string): Observable<CategoryBudgetStatus[]> {
     const params = new HttpParams().set('month', month);
-    return this.http.get<BudgetStatus>(`${this.baseUrl}/categories/${categoryId}/budget-status`, { params });
+    return this.http.get<CategoryBudgetStatus[]>(`${this.baseUrl}/categories/budget-status`, { params });
   }
 
   deleteCategory(id: number): Observable<void> {

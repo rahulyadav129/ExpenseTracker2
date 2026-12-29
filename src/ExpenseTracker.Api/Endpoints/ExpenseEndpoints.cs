@@ -128,6 +128,11 @@ public static class ExpenseEndpoints
             errors["amount"] = ["Amount must be greater than zero."];
         }
 
+        if (request.Date > DateOnly.FromDateTime(DateTime.UtcNow))
+        {
+            errors["date"] = ["Date must not be in the future."];
+        }
+
         if (request.Note is { Length: > 200 })
         {
             errors["note"] = ["Note must be at most 200 characters."];

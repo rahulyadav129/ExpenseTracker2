@@ -1,6 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../core/api.service';
 import { Category, Expense } from '../core/models';
 
@@ -19,9 +19,11 @@ export class ExpenseList {
   protected readonly error = signal<string | null>(null);
   protected readonly total = computed(() => this.expenses().reduce((sum, e) => sum + e.amount, 0));
 
+  protected readonly today = new Date().toISOString().slice(0, 10);
+
   protected readonly form = this.fb.nonNullable.group({
     amount: [0, [Validators.required, Validators.min(0.01)]],
-    date: [new Date().toISOString().slice(0, 10), Validators.required],
+    date: [this.today, [Validators.required, (c: AbstractControl) => (c.value > this.today ? { futureDate: true } : null)]],
     note: ['', Validators.maxLength(200)],
     categoryId: [0, [Validators.required, Validators.min(1)]],
   });

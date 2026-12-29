@@ -8,7 +8,7 @@ Use case 1 (PR readiness review plus enforced PR format) is built once for each 
 |---|---|---|
 | Repo-wide standards | `CLAUDE.md` | `.github/copilot-instructions.md` |
 | Scoped standards | Not file-scoped in this repo (one file) | `.github/instructions/*.instructions.md` with `applyTo` globs: `dotnet` and `angular` files load only for matching paths |
-| Reusable workflow | Skill: `.claude/skills/pr-readiness-review/SKILL.md` | Skill: `.github/skills/pr-readiness-review/SKILL.md` (same format) |
+| Reusable workflow | Skills: `.claude/skills/pr-readiness-review/SKILL.md`, `.claude/skills/jira-test-generator/SKILL.md` | Skills: `.github/skills/pr-readiness-review/SKILL.md`, `.github/skills/jira-test-generator/SKILL.md` (same format) |
 | Legacy reusable prompt | Slash commands | `.github/prompts/*.prompt.md`: not loaded by the newer Copilot harness; the older local harness is removed Feb 2027 |
 | Jira access | MCP, `.mcp.json` (`mcpServers`) | MCP, `.vscode/mcp.json` (`servers`) |
 | Same MCP server? | Yes: Atlassian remote server | Yes: `https://mcp.atlassian.com/v2/mcp`, OAuth |
