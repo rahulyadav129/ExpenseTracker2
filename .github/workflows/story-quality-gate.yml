@@ -1,0 +1,57 @@
+name: Story quality gate
+
+# Read-only check of Jira stories that are ready for development. Does not block anything and does not
+# change the Jira workflow; it only reports (job summary) and, if enabled, comments on the ticket.
+on:
+  schedule:
+    - cron: '17 * * * 1-5' # hourly on weekdays (UTC); scheduled runs only fire from the default branch
+  workflow_dispatch:
+    inputs:
+      keys:
+        description: 'Optional: check specific tickets instead of the JQL, e.g. ET-3,ET-9'
+        required: false
+      comment:
+        description: 'Post the result as a Jira comment (needs Add comments permission)'
+        type: boolean
+        default: false
+  pull_request:
+    # Self-test: only when the gate itself changes. Fork PRs have no secrets and skip the Jira call.
+    paths:
+      - 'usecases/03-story-quality-gate/**'
+      - '.github/workflows/story-quality-gate.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: story-quality-gate
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Story quality gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      JIRA_BASE_URL: ${{ vars.JIRA_BASE_URL }}
+      JIRA_USER_EMAIL: ${{ secrets.JIRA_USER_EMAIL }}
+      JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+      GATE_PROJECT_KEY: ${{ vars.GATE_PROJECT_KEY || 'ET' }}
+      GATE_READY_STATUS: ${{ vars.GATE_READY_STATUS || 'To Do' }}
+      GATE_CONFIG: usecases/03-story-quality-gate/definition-of-ready.json
+      # Inputs go through env vars, never interpolated into the shell command (script-injection safe).
+      GATE_KEYS: ${{ github.event.inputs.keys }}
+      GATE_COMMENT: ${{ github.event.inputs.comment == 'true' && 'true' || 'false' }}
+      # PR self-tests check the demo tickets below, not the whole queue.
+      GATE_SELFTEST_KEYS: ET-3,ET-9,ET-12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Unit-test the gate
+        run: node --test "usecases/03-story-quality-gate/gate/test/*.test.mjs"
+      - name: Run the gate
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && [ -z "$GATE_KEYS" ]; then export GATE_KEYS="$GATE_SELFTEST_KEYS"; fi
+          node usecases/03-story-quality-gate/gate/story-gate.mjs

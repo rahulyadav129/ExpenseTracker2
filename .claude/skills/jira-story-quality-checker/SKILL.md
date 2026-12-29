@@ -7,9 +7,12 @@ description: Reviews a Jira story for quality before development starts - clear 
 
 Judge whether a Jira story is ready for development, using only what the ticket says. Report evidence for every finding. This skill is read-only.
 
+It is the semantic layer of the story-quality gate. An automated, deterministic gate (`story-gate.mjs`, run on a schedule) already catches structural gaps (no acceptance criteria, vague words, TBD markers). Use this skill when a person wants the judgement the script cannot give: ambiguities two developers would read differently, missing edge cases, suggested rewrites, split proposals.
+
 ## Inputs
-- Jira key from the user (or from the branch name `feature/<KEY>-...`). Fetch the ticket (summary, description, acceptance criteria, type, status, comments if they change the requirements) with the Atlassian MCP tools configured in `.mcp.json`. If they are unavailable or not connected, ask the user to paste the ticket text. Do not invent a ticket or its criteria.
-- Standards for judging gaps: the root `CLAUDE.md` (for example validation returns 400, duplicates 409, missing 404; money is `decimal`; every endpoint needs failure-path tests).
+- Jira key from the user (or from the branch name `feature/<KEY>-...`). Fetch the ticket by key with the Atlassian MCP tool `getJiraIssue` (add `listJiraIssueComments` only if comments change the requirements). Use the site from your MCP config (`<your-site>.atlassian.net`). Fields: summary, description, acceptance criteria, type, status. The server is configured in `.mcp.json`. If they are unavailable or not connected, ask the user to paste the ticket text. Do not invent a ticket or its criteria.
+- Team rules: if `definition-of-ready.json` exists (`usecases/03-story-quality-gate/` here, `.github/story-gate/` in an adopting repo), apply its vague words, size limits and failure-path keywords so the skill and the gate never disagree. Optional.
+- Standards for judging gaps (use whatever the repo has; skip if none): the root `CLAUDE.md` (for example validation returns 400, duplicates 409, missing 404; money is `decimal`; every endpoint needs failure-path tests).
 
 ## Checks
 Run all five. For each, give a rating (PASS / WEAK / FAIL) and quote the ticket text that justifies it. If the ticket is silent, say "not stated" instead of guessing.
